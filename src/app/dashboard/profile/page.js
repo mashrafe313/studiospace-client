@@ -11,7 +11,23 @@ const MAX_FILE_BYTES = 8 * 1024 * 1024; // 8 MB original upload
 const AVATAR_SIZE = 512; // stored avatar is center-cropped to 512×512
 
 // Direct image upload: read the chosen file in the browser, center-crop and
-// compress it, then save the result as the profile image — no image URL needed.
+// compress it, upload it to imgbb, and save the hosted URL as the profile
+// image — no image URL needed. Falls back to an inline data URL when no
+// imgbb key is configured.
+async function uploadToImgbb(dataUrl) {
+  const key = process.env.NEXT_PUBLIC_IMGBB_KEY;
+  if (!key) return dataUrl;
+  const body = new FormData();
+  body.append("image", dataUrl.split(",")[1]);
+  body.append("name", `studiospace-profile-${Date.now()}`);
+  const res = await fetch(`https://api.imgbb.com/1/upload?key=${key}`, {
+    method: "POST",
+    body,
+  });
+  const data = await res.json();
+  if (!data.success) throw new Error("Photo upload to imgbb failed — please try again");
+  return data.data.display_url || data.data.url;
+}
 function fileToAvatarDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -50,6 +66,7 @@ function ProfileForm() {
   const [name, setName] = useState("");
   const [image, setImage] = useState("");
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [dragging, setDragging] = useState(false);
 
   useEffect(() => {
@@ -69,12 +86,16 @@ function ProfileForm() {
       toast.error("Image is too large — please pick one under 8 MB");
       return;
     }
+    setUploading(true);
     try {
       const dataUrl = await fileToAvatarDataUrl(file);
-      setImage(dataUrl);
-      toast.success("Photo ready — hit Save changes to apply it");
+      const hostedUrl = await uploadToImgbb(dataUrl);
+      setImage(hostedUrl);
+      toast.success("Photo uploaded — hit Save changes to apply it");
     } catch (err) {
       toast.error(err.message);
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -155,8 +176,15 @@ function ProfileForm() {
               type="button"
               className="btn btn-outline btn-primary btn-sm mt-2"
               onClick={() => fileInputRef.current?.click()}
+              disabled={uploading}
             >
-              Choose image from device
+              {uploading ? (
+                <>
+                  <span className="loading loading-spinner loading-xs" /> Uploading photo…
+                </>
+              ) : (
+                "Choose image from device"
+              )}
             </button>
             <p className="text-xs opacity-60 mt-3">JPG, PNG or WebP · up to 8 MB</p>
             <input
@@ -210,7 +238,7 @@ function ProfileForm() {
         </div>
 
         <div className="flex flex-wrap gap-3 mt-8">
-          <button type="submit" className="btn btn-primary gap-2" disabled={saving || !dirty}>
+          <button type="submit" className="btn btn-primary gap-2" disabled={saving || uploading || !dirty}>
             {saving ? (
               <span className="loading loading-spinner loading-sm" />
             ) : (
