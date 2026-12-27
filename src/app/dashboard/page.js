@@ -5,11 +5,13 @@ import { useEffect, useState } from "react";
 import { Building2, CalendarCheck, Heart, PlusCircle } from "lucide-react";
 import PrivateRoute from "@/components/PrivateRoute";
 import { api } from "@/lib/api";
+import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 
 function Dashboard() {
   const { user } = useAuth();
   const [stats, setStats] = useState({ listings: "–", bookings: "–", saved: "–" });
+  const [incoming, setIncoming] = useState([]);
 
   useEffect(() => {
     if (!user) return;
@@ -24,7 +26,18 @@ function Dashboard() {
         saved: wishlist.status === "fulfilled" ? wishlist.value.data.length : 0,
       });
     });
+    api.get("/api/bookings/incoming").then((r) => setIncoming(r.data || [])).catch(() => {});
   }, [user]);
+
+  const updateStatus = async (booking, status) => {
+    try {
+      const res = await api.patch(`/api/bookings/${booking._id}/status`, { status });
+      toast.success(res.message);
+      setIncoming((prev) => prev.map((b) => (b._id === booking._id ? { ...b, status } : b)));
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
 
   const cards = [
     { icon: Building2, label: "My studio listings", value: stats.listings, href: "/my-listings" },
@@ -46,6 +59,37 @@ function Dashboard() {
           </Link>
         ))}
       </div>
+
+
+      {incoming.length > 0 && (
+        <section className="mt-12">
+          <h2 className="text-2xl font-bold mb-5">Incoming booking requests</h2>
+          <div className="space-y-4">
+            {incoming.map((b) => (
+              <article key={b._id} className="card bg-base-100 border border-base-300 shadow p-5 flex flex-col md:flex-row md:items-center gap-4 justify-between">
+                <div>
+                  <p className="font-semibold">{b.studioTitle}</p>
+                  <p className="text-sm opacity-70 mt-1">
+                    {b.userName || b.userEmail} · {b.date} · {b.startTime}–{b.endTime} · {b.guests} people · ${Number(b.totalPrice).toFixed(2)}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className={`badge ${b.status === "Pending" ? "badge-warning" : b.status === "Confirmed" ? "badge-success" : b.status === "Completed" ? "badge-info" : "badge-error"}`}>{b.status}</span>
+                  {b.status === "Pending" && (
+                    <>
+                      <button className="btn btn-success btn-sm" onClick={() => updateStatus(b, "Confirmed")}>Confirm</button>
+                      <button className="btn btn-outline btn-error btn-sm" onClick={() => updateStatus(b, "Cancelled")}>Decline</button>
+                    </>
+                  )}
+                  {b.status === "Confirmed" && (
+                    <button className="btn btn-outline btn-sm" onClick={() => updateStatus(b, "Completed")}>Mark completed</button>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="card bg-neutral text-neutral-content p-8 mt-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
         <div>
