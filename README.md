@@ -1,7 +1,7 @@
 # StudioSpace — Peer-to-Peer Creative Workspace & Production Studio Sharing Platform
 
-**Live site:** _add your deployed client URL here (e.g. https://studiospace.vercel.app)_
-**Server repository:** _add your server GitHub repo URL here_
+**Live site:** https://studiospace-client-professionals8.vercel.app
+**Server repository:** https://github.com/mashrafe313/studiospace-server
 
 StudioSpace is a marketplace where studio owners list creative spaces — photography
 cyc walls, cinema sound stages, podcast lounges, music recording suites and art
@@ -78,6 +78,5 @@ can be explored before MongoDB/BetterAuth credentials are configured; set it to
 | --- | --- | --- |
 | Examiner (host + creator) | `examiner@studiospace.com` | `Examiner@123` |
 
-> With BetterAuth enabled, register this account once on the live site (Register page)
-> so it exists in MongoDB, then use it for all testing: adding a studio, booking,
-> My Listings and My Bookings. In demo auth mode it works out of the box.
+> This account is already registered on the live site — sign in with it to test
+> adding a studio, booking, My Listings and My Bookings.
