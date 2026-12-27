@@ -1,0 +1,46 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: light --default, dark;
+}
+
+[data-theme="light"] {
+  --color-primary: oklch(62% 0.19 45);
+  --color-primary-content: oklch(98% 0.01 60);
+  --color-secondary: oklch(28% 0.03 260);
+  --color-accent: oklch(72% 0.16 75);
+  --color-base-100: oklch(98.5% 0.005 80);
+  --color-base-200: oklch(95% 0.008 80);
+  --color-base-300: oklch(90% 0.01 80);
+}
+
+[data-theme="dark"] {
+  --color-primary: oklch(70% 0.18 50);
+  --color-primary-content: oklch(20% 0.03 50);
+  --color-secondary: oklch(80% 0.02 260);
+  --color-accent: oklch(78% 0.15 80);
+  --color-base-100: oklch(20% 0.015 260);
+  --color-base-200: oklch(24% 0.015 260);
+  --color-base-300: oklch(30% 0.02 260);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-sora), var(--font-inter), system-ui, sans-serif;
+}
+
+/* Swiper hero */
+.hero-swiper .swiper-pagination-bullet {
+  background: #fff;
+  opacity: 0.55;
+}
+.hero-swiper .swiper-pagination-bullet-active {
+  opacity: 1;
+  background: oklch(72% 0.16 75);
+}
