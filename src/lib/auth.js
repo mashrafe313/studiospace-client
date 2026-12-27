@@ -6,11 +6,22 @@ import { MongoClient } from "mongodb";
 // Created lazily so builds succeed before MONGODB_URI is configured.
 let authInstance = null;
 
+function mongoUri() {
+  if (process.env.MONGODB_URI) return process.env.MONGODB_URI;
+  // Some hosting dashboards mangle connection strings containing credentials;
+  // allow the same URI to be supplied base64-encoded instead.
+  if (process.env.MONGODB_URI_B64) {
+    return Buffer.from(process.env.MONGODB_URI_B64, "base64").toString("utf8");
+  }
+  return null;
+}
+
 export function getAuth() {
   if (authInstance) return authInstance;
-  if (!process.env.MONGODB_URI) return null;
+  const uri = mongoUri();
+  if (!uri) return null;
 
-  const client = new MongoClient(process.env.MONGODB_URI);
+  const client = new MongoClient(uri);
   const db = client.db(process.env.DB_NAME || "studiospace");
 
   authInstance = betterAuth({
