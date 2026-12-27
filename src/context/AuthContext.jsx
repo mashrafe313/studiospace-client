@@ -126,6 +126,30 @@ export function AuthProvider({ children }) {
     return u;
   }, []);
 
+  const updateProfile = useCallback(async ({ name, image }) => {
+    if (betterAuthEnabled) {
+      const { data, error } = await authClient.updateUser({ name, image });
+      if (error) throw new Error(error.message || "Profile update failed");
+      const updated = data?.user || {};
+      const u = {
+        name: updated.name || name,
+        email: updated.email || user?.email,
+        image: updated.image ?? image,
+      };
+      setUser(u);
+      await mintApiToken(u);
+      return u;
+    }
+    const u = { ...user, name, image };
+    persistDemo(u);
+    const users = readDemoUsers().map((entry) =>
+      entry.email === u.email ? { ...entry, name, image } : entry
+    );
+    localStorage.setItem("ss-users", JSON.stringify(users));
+    await mintApiToken(u);
+    return u;
+  }, [user]);
+
   const logout = useCallback(async () => {
     try { if (betterAuthEnabled) await authClient.signOut(); } catch { /* ignore */ }
     try { await api.post("/api/auth/logout"); } catch { /* ignore */ }
@@ -134,7 +158,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, register, login, loginWithGoogle, logout }}>
+    <AuthContext.Provider value={{ user, loading, register, login, loginWithGoogle, updateProfile, logout }}>
       {children}
     </AuthContext.Provider>
   );

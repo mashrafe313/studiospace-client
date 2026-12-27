@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Aperture, LayoutDashboard, LogOut, Menu, Moon, PlusCircle, CalendarCheck, Building2, Sun, X } from "lucide-react";
+import { Aperture, LayoutDashboard, LogOut, Menu, Moon, PlusCircle, CalendarCheck, Building2, Sun, UserPen, X } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 
@@ -106,6 +106,7 @@ export default function Navbar() {
                   <span className="text-xs font-normal opacity-60">{user.email}</span>
                 </li>
                 <li><Link href="/dashboard"><LayoutDashboard size={16} /> Dashboard</Link></li>
+                <li><Link href="/dashboard/profile"><UserPen size={16} /> Update Profile</Link></li>
                 <li><Link href="/add-studio"><PlusCircle size={16} /> Add New Studio</Link></li>
                 <li><Link href="/my-listings"><Building2 size={16} /> My Studio Listings</Link></li>
                 <li><Link href="/my-bookings"><CalendarCheck size={16} /> My Bookings</Link></li>

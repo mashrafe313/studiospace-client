@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Building2, CalendarCheck, Heart, PlusCircle } from "lucide-react";
+import { Building2, CalendarCheck, Heart, PlusCircle, UserPen } from "lucide-react";
 import PrivateRoute from "@/components/PrivateRoute";
 import { api } from "@/lib/api";
 import { toast } from "sonner";
@@ -49,6 +49,25 @@ function Dashboard() {
     <div className="max-w-7xl mx-auto px-4 py-12">
       <h1 className="text-3xl md:text-4xl font-bold">Welcome back, {user?.name?.split(" ")[0]} 👋</h1>
       <p className="opacity-70 mt-2">Here&apos;s what&apos;s happening in your StudioSpace.</p>
+
+      <div className="card bg-base-100 border border-base-300 shadow p-6 mt-8 flex flex-col sm:flex-row items-center gap-5">
+        <div className="avatar">
+          <div className="w-20 rounded-full ring ring-primary ring-offset-2 ring-offset-base-100">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={user?.image || `https://i.pravatar.cc/150?u=${encodeURIComponent(user?.email || "studiospace")}`}
+              alt={user?.name || "Profile"}
+            />
+          </div>
+        </div>
+        <div className="flex-1 text-center sm:text-left">
+          <p className="text-xl font-bold">{user?.name}</p>
+          <p className="opacity-70">{user?.email}</p>
+        </div>
+        <Link href="/dashboard/profile" className="btn btn-primary gap-2">
+          <UserPen size={17} /> Update Profile
+        </Link>
+      </div>
 
       <div className="grid gap-6 md:grid-cols-3 mt-10">
         {cards.map(({ icon: Icon, label, value, href }) => (
